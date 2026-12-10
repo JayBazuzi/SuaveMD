@@ -8,4 +8,4 @@ Ctrl+B and Ctrl+I insert `**` and `*`.
 
 1. Install Node (see `.nvmrc`).
 1. Run `./build-and-test`.
-1. Run `./run` for the desktop app, or `npm run dev` for the web version.
+1. Run `./run` for the desktop app, or `./run-web` for the web version.

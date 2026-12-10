@@ -9,5 +9,5 @@ indent_size = 2
 [*.cmd]
 end_of_line = crlf
 
-[{build-and-test,tidy,run}]
+[{build-and-test,tidy,run,run-web}]
 end_of_line = lf

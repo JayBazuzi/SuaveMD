@@ -26,7 +26,7 @@ It runs on the web and in Electron.
 - `./build-and-test`: install, check formatting, type-check, build, and test.
 - `./tidy`: format the code.
 - `./run`: build and launch the Electron app.
-  `npm run dev` serves the web version.
+- `./run-web`: serve the web version.
 
 ## Conventions
 
