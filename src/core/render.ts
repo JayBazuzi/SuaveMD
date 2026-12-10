@@ -1,0 +1,145 @@
+import { fromMarkdown } from "mdast-util-from-markdown";
+import type { Definition, Nodes, Parents, Root } from "mdast";
+import { commonMark, type Flavor } from "./flavor.ts";
+import { alignRuns, type TextRun } from "./runs.ts";
+
+export interface Rendered {
+  html: string;
+  runs: TextRun[];
+}
+
+export function render(source: string, flavor: Flavor = commonMark): Rendered {
+  const tree = fromMarkdown(source, {
+    extensions: flavor.extensions,
+    mdastExtensions: flavor.mdastExtensions,
+  });
+  return new Renderer(source, tree).render();
+}
+
+class Renderer {
+  private readonly runs: TextRun[] = [];
+  private readonly definitions = new Map<string, Definition>();
+
+  constructor(
+    private readonly source: string,
+    private readonly tree: Root,
+  ) {
+    collectDefinitions(tree, this.definitions);
+  }
+
+  render(): Rendered {
+    return { html: this.children(this.tree, false), runs: this.runs };
+  }
+
+  private children(parent: Parents, tight: boolean): string {
+    return parent.children.map((child) => this.node(child, tight)).join("");
+  }
+
+  private node(node: Nodes, tight: boolean): string {
+    const s = ` data-s="${start(node)}"`;
+    switch (node.type) {
+      case "root":
+        return this.children(node, false);
+      case "paragraph":
+        return tight ? this.children(node, false) : `<p${s}>${this.children(node, false)}</p>`;
+      case "heading":
+        return `<h${node.depth}${s}>${this.children(node, false)}</h${node.depth}>`;
+      case "thematicBreak":
+        return `<hr${s}>`;
+      case "blockquote":
+        return `<blockquote${s}>${this.children(node, false)}</blockquote>`;
+      case "list": {
+        const tag = node.ordered ? "ol" : "ul";
+        const startAttribute = node.ordered && node.start !== 1 ? ` start="${node.start}"` : "";
+        return `<${tag}${s}${startAttribute}>${this.children(node, !node.spread)}</${tag}>`;
+      }
+      case "listItem":
+        return `<li${s}>${this.children(node, tight)}</li>`;
+      case "code":
+        return `<pre${s}><code>${this.text(node, node.value, codeContentStart(this.source, node))}</code></pre>`;
+      case "html":
+        return `<code class="raw-html"${s}>${this.text(node, node.value)}</code>`;
+      case "text":
+        return this.text(node, node.value);
+      case "emphasis":
+        return `<em${s}>${this.children(node, false)}</em>`;
+      case "strong":
+        return `<strong${s}>${this.children(node, false)}</strong>`;
+      case "inlineCode":
+        return `<code${s}>${this.text(node, node.value)}</code>`;
+      case "break":
+        return `<br${s}>`;
+      case "link":
+        return `<a${s}${linkAttributes(node.url, node.title)}>${this.children(node, false)}</a>`;
+      case "linkReference": {
+        const definition = this.definitions.get(node.identifier);
+        return `<a${s}${linkAttributes(definition?.url ?? "", definition?.title)}>${this.children(node, false)}</a>`;
+      }
+      case "image":
+        return `<img${s}${imageAttributes(node.url, node.alt, node.title)}>`;
+      case "imageReference": {
+        const definition = this.definitions.get(node.identifier);
+        return `<img${s}${imageAttributes(definition?.url ?? "", node.alt, definition?.title)}>`;
+      }
+      case "definition":
+        return "";
+      default:
+        return "children" in node ? this.children(node, false) : "";
+    }
+  }
+
+  private text(node: Nodes, value: string, from = start(node)): string {
+    const runs = alignRuns(this.source, from, end(node), value);
+    return runs
+      .map((run) => {
+        const index = this.runs.push(run) - 1;
+        return `<span data-run="${index}">${escapeHtml(run.text)}</span>`;
+      })
+      .join("");
+  }
+}
+
+function start(node: Nodes): number {
+  return node.position?.start.offset ?? 0;
+}
+
+function end(node: Nodes): number {
+  return node.position?.end.offset ?? 0;
+}
+
+function codeContentStart(source: string, node: Nodes): number {
+  const from = start(node);
+  const fenced = /^ {0,3}(`{3,}|~{3,})/.test(source.slice(from, from + 6));
+  if (!fenced) return from;
+  const newline = source.indexOf("\n", from);
+  return newline === -1 ? end(node) : newline + 1;
+}
+
+function collectDefinitions(node: Nodes, definitions: Map<string, Definition>): void {
+  if (node.type === "definition" && !definitions.has(node.identifier)) {
+    definitions.set(node.identifier, node);
+  }
+  if ("children" in node) {
+    for (const child of node.children) collectDefinitions(child, definitions);
+  }
+}
+
+function linkAttributes(url: string, title: string | null | undefined): string {
+  return ` href="${escapeHtml(safeUrl(url))}"${titleAttribute(title)}`;
+}
+
+function imageAttributes(url: string, alt: string | null | undefined, title: string | null | undefined): string {
+  return ` src="${escapeHtml(safeUrl(url))}" alt="${escapeHtml(alt ?? "")}"${titleAttribute(title)}`;
+}
+
+function titleAttribute(title: string | null | undefined): string {
+  return title ? ` title="${escapeHtml(title)}"` : "";
+}
+
+function safeUrl(url: string): string {
+  return /^\s*(javascript|vbscript|data):/i.test(url) ? "" : url;
+}
+
+function escapeHtml(text: string): string {
+  return text.replace(/[&<>"]/g, (ch) => `&#${ch.charCodeAt(0)};`);
+}

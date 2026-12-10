@@ -1,0 +1,4 @@
+.claude/
+.ignore/
+dist/
+package-lock.json
