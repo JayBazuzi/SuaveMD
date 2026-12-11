@@ -1,0 +1,13 @@
+.preview-search-match {
+  position: absolute;
+  background: rgba(255, 200, 0, 0.4);
+  pointer-events: none;
+}
+
+#preview input[data-task] {
+  cursor: pointer;
+}
+
+#preview a[href] {
+  cursor: text;
+}

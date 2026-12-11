@@ -1,6 +1,6 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
-import type { Definition, Nodes, Parents, Root } from "mdast";
-import { commonMark, type Flavor } from "./flavor.ts";
+import type { AlignType, Definition, ListItem, Nodes, Parents, Root, Table } from "mdast";
+import { gfm, type Flavor } from "./flavor.ts";
 import { alignRuns, type TextRun } from "./runs.ts";
 
 export interface Rendered {
@@ -8,7 +8,7 @@ export interface Rendered {
   runs: TextRun[];
 }
 
-export function render(source: string, flavor: Flavor = commonMark): Rendered {
+export function render(source: string, flavor: Flavor = gfm): Rendered {
   const tree = fromMarkdown(source, {
     extensions: flavor.extensions,
     mdastExtensions: flavor.mdastExtensions,
@@ -56,7 +56,10 @@ class Renderer {
         return `<${tag}${s}${startAttribute}>${this.children(node, !node.spread)}</${tag}>`;
       }
       case "listItem":
-        return `<li${s}>${this.children(node, tight)}</li>`;
+        if (node.checked === null || node.checked === undefined) return `<li${s}>${this.children(node, tight)}</li>`;
+        return `<li class="task"${s}>${this.taskCheckbox(node)}${this.children(node, tight)}</li>`;
+      case "table":
+        return this.table(node, s);
       case "code":
         return this.textBlock(
           () => `<pre${s}><code>${this.text(node, node.value, codeContentStart(this.source, node))}</code></pre>`,
@@ -71,6 +74,12 @@ class Renderer {
         return `<em${s}>${this.children(node, false)}</em>`;
       case "strong":
         return `<strong${s}>${this.children(node, false)}</strong>`;
+      case "delete":
+        return `<del${s}>${this.children(node, false)}</del>`;
+      case "footnoteReference":
+        return `<sup class="footnote-ref"${s}>${this.text(node, node.label ?? node.identifier, start(node) + 2)}</sup>`;
+      case "footnoteDefinition":
+        return `<div class="footnote"${s}><span class="footnote-label">${escapeHtml(node.label ?? node.identifier)}</span>${this.children(node, false)}</div>`;
       case "inlineCode":
         return `<code${s}>${this.text(node, node.value)}</code>`;
       case "break":
@@ -93,6 +102,26 @@ class Renderer {
       default:
         return "children" in node ? this.children(node, false) : "";
     }
+  }
+
+  private taskCheckbox(node: ListItem): string {
+    const marker = /^(?:[-*+]|\d{1,9}[.)])[ \t]+\[/.exec(this.source.slice(start(node)));
+    const task = marker ? start(node) + marker[0].length : start(node);
+    return `<input type="checkbox" data-task="${task}"${node.checked ? " checked" : ""}>`;
+  }
+
+  private table(node: Table, s: string): string {
+    const rows = node.children.map((row, index) => {
+      const tag = index === 0 ? "th" : "td";
+      const cells = row.children.map(
+        (cell, column) =>
+          `<${tag}${alignAttribute(node.align?.[column])} data-s="${start(cell)}">${this.textBlock(() => this.children(cell, false))}</${tag}>`,
+      );
+      return `<tr data-s="${start(row)}">${cells.join("")}</tr>`;
+    });
+    const [header, ...body] = rows;
+    const tbody = body.length ? `<tbody>${body.join("")}</tbody>` : "";
+    return `<table${s}><thead>${header}</thead>${tbody}</table>`;
   }
 
   private textBlock(render: () => string): string {
@@ -121,6 +150,10 @@ function start(node: Nodes): number {
 
 function end(node: Nodes): number {
   return node.position?.end.offset ?? 0;
+}
+
+function alignAttribute(align: AlignType | undefined): string {
+  return align ? ` style="text-align: ${align}"` : "";
 }
 
 function codeContentStart(source: string, node: Nodes): number {

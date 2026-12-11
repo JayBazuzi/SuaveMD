@@ -9,16 +9,24 @@
     <title>SuaveMD</title>
   </head>
   <body>
-    <main>
-      <section id="source-pane" class="pane">
-        <header class="pane-title">Markdown <span class="hint">Double-tap Ctrl to switch</span></header>
-        <div id="source"></div>
-      </section>
-      <section id="preview-pane" class="pane">
-        <header class="pane-title">Preview <span class="hint">Double-tap Ctrl to switch</span></header>
-        <div id="preview"></div>
-      </section>
-    </main>
+    <header id="chrome">
+      <nav id="menubar"></nav>
+      <div id="toolbar"></div>
+    </header>
+    <div id="workspace">
+      <aside id="outline" hidden></aside>
+      <main>
+        <section id="source-pane" class="pane">
+          <header class="pane-title">Markdown <span class="hint">Double-tap Ctrl to switch</span></header>
+          <div id="source"></div>
+        </section>
+        <section id="preview-pane" class="pane">
+          <header class="pane-title">Preview <span class="hint">Double-tap Ctrl to switch</span></header>
+          <div id="preview"></div>
+        </section>
+      </main>
+    </div>
+    <footer id="statusbar"></footer>
     <script type="module" src="/src/web/main.ts"></script>
   </body>
 </html>

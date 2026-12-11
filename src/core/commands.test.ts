@@ -6,6 +6,7 @@ import {
   toggleBulletList,
   toggleItalic,
   toggleNumberedList,
+  toggleStrikethrough,
   type Command,
 } from "./commands.ts";
 import { parseCursor, showCursor } from "./cursorNotation.ts";
@@ -43,6 +44,10 @@ describe("bold", () => {
 });
 
 describe("bold inside bold text", () => {
+  test("steps out of the bold at its end", () => {
+    expect(press(toggleBold, "a **bold|** b")).toBe("a **bold**| b");
+  });
+
   test("removes the bold around the cursor", () => {
     expect(press(toggleBold, "a **bo|ld** b")).toBe("a bo|ld b");
   });
@@ -69,6 +74,10 @@ describe("bold inside bold text", () => {
 });
 
 describe("italic", () => {
+  test("steps out of the italic at its end", () => {
+    expect(press(toggleItalic, "*it|* after")).toBe("*it*| after");
+  });
+
   test("removes the italic around the cursor", () => {
     expect(press(toggleItalic, "*it|al*")).toBe("it|al");
   });
@@ -87,6 +96,16 @@ describe("italic", () => {
 
   test("leaves bold behind when removed from bold italic", () => {
     expect(press(toggleItalic, "***{this}***")).toBe("**{this}**");
+  });
+});
+
+describe("strikethrough", () => {
+  test("wraps a selection", () => {
+    expect(press(toggleStrikethrough, "make {this} gone")).toBe("make ~~{this}~~ gone");
+  });
+
+  test("removes the strikethrough around the cursor", () => {
+    expect(press(toggleStrikethrough, "a ~~go|ne~~ b")).toBe("a go|ne b");
   });
 });
 

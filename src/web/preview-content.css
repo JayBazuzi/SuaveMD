@@ -1,0 +1,63 @@
+/* Styles for rendered Markdown in the preview (tables, task lists, strikethrough, ...). */
+
+#preview table {
+  border-collapse: collapse;
+  margin: 1em 0;
+}
+
+#preview th,
+#preview td {
+  border: 1px solid var(--border, #ccc);
+  padding: 0.3em 0.7em;
+  text-align: left;
+}
+
+#preview th {
+  background: var(--table-header-background, rgba(127, 127, 127, 0.12));
+  font-weight: 600;
+}
+
+#preview li.task {
+  list-style: none;
+}
+
+#preview li.task > input[type="checkbox"] {
+  cursor: pointer;
+  margin: 0 0.4em 0 -1.4em;
+  vertical-align: middle;
+}
+
+#preview li.task > input[type="checkbox"] + p {
+  display: inline;
+}
+
+#preview del {
+  color: var(--muted, #888);
+}
+
+#preview .footnote-ref {
+  font-size: 0.75em;
+  line-height: 0;
+}
+
+#preview .footnote {
+  font-size: 0.9em;
+  color: var(--muted, #666);
+  border-top: 1px solid var(--border, #ccc);
+  margin-top: 1em;
+  padding-top: 0.3em;
+}
+
+#preview .footnote-label {
+  float: left;
+  margin-right: 0.5em;
+  font-weight: 600;
+}
+
+#preview .footnote-label::after {
+  content: ".";
+}
+
+#preview .footnote > p {
+  margin: 0;
+}

@@ -1,5 +1,5 @@
-import { fromMarkdown } from "mdast-util-from-markdown";
 import type { Nodes } from "mdast";
+import { parseMarkdown } from "./parse.ts";
 
 export interface Selection {
   from: number;
@@ -20,12 +20,13 @@ export interface Edit {
 
 export type Command = (doc: string, selection: Selection) => Edit;
 
-export const toggleBold: Command = toggleDelimiter("**");
-export const toggleItalic: Command = toggleDelimiter("*");
+export const toggleBold: Command = toggleDelimiter("**", "strong");
+export const toggleItalic: Command = toggleDelimiter("*", "emphasis");
+export const toggleStrikethrough: Command = toggleDelimiter("~~", "delete");
 
 const boldItalicRun = 3;
 
-function toggleDelimiter(delimiter: string): Command {
+function toggleDelimiter(delimiter: string, type: SpanType): Command {
   const length = delimiter.length;
   const ch = delimiter[0];
   const isToggleableRun = (before: number, after: number) =>
@@ -53,7 +54,10 @@ function toggleDelimiter(delimiter: string): Command {
         selection: { from, to: to - 2 * length },
       };
     }
-    const span = enclosingSpan(doc, { from, to }, length === 2 ? "strong" : "emphasis", length);
+    const span = enclosingSpan(doc, { from, to }, type, length);
+    if (span && from === to && to === span.end - length) {
+      return { changes: [], selection: { from: span.end, to: span.end } };
+    }
     if (span) return unwrapWithin(doc, span, { from, to }, length);
     return {
       changes: [
@@ -65,17 +69,14 @@ function toggleDelimiter(delimiter: string): Command {
   };
 }
 
+type SpanType = "strong" | "emphasis" | "delete";
+
 interface Span {
   start: number;
   end: number;
 }
 
-function enclosingSpan(
-  doc: string,
-  { from, to }: Selection,
-  type: "strong" | "emphasis",
-  length: number,
-): Span | undefined {
+function enclosingSpan(doc: string, { from, to }: Selection, type: SpanType, length: number): Span | undefined {
   let innermost: Span | undefined;
   const visit = (node: Nodes) => {
     const start = node.position?.start.offset ?? 0;
@@ -83,7 +84,7 @@ function enclosingSpan(
     if (node.type === type && start + length <= from && to <= end - length) innermost = { start, end };
     if ("children" in node) node.children.forEach(visit);
   };
-  visit(fromMarkdown(doc));
+  visit(parseMarkdown(doc));
   return innermost;
 }
 
@@ -114,12 +115,12 @@ function runAfter(doc: string, position: number, ch: string): number {
   return count;
 }
 
-interface Line {
+export interface Line {
   start: number;
   text: string;
 }
 
-function touchedLines(doc: string, { from, to }: Selection): Line[] {
+export function touchedLines(doc: string, { from, to }: Selection): Line[] {
   const lines: Line[] = [];
   let start = 0;
   for (const text of doc.split("\n")) {
@@ -132,7 +133,7 @@ function touchedLines(doc: string, { from, to }: Selection): Line[] {
 }
 
 /** Replaces a region of each touched line, and keeps the selection on the same text. */
-function editLines(doc: string, selection: Selection, replace: (lines: Line[]) => Change[]): Edit {
+export function editLines(doc: string, selection: Selection, replace: (lines: Line[]) => Change[]): Edit {
   const changes = replace(touchedLines(doc, selection));
   const shift = (position: number) =>
     changes.reduce((total, c) => {
@@ -149,7 +150,7 @@ const bulletMarker = /^(\s*)([-*+]) +/;
 const numberMarker = /^(\s*)\d+\. +/;
 
 /** Blank lines are skipped, unless the only touched line is blank. */
-function contentLines(lines: Line[]): Line[] {
+export function contentLines(lines: Line[]): Line[] {
   const content = lines.filter((line) => line.text.trim() !== "");
   return lines.length === 1 ? lines : content;
 }

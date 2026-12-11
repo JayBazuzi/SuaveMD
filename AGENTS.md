@@ -12,8 +12,12 @@ It runs on the web and in Electron.
   Click a pane or double-tap Ctrl to switch.
 - With the preview focused, keys follow the rendered layout: Up/Down by rendered line, Left/Right step over hidden markup, Backspace/Delete remove visible characters.
   Typing still edits the Markdown.
-- Formatting keys insert Markdown syntax in either pane: Ctrl+B inserts `**|**` or wraps the selection, Ctrl+I italic, Ctrl+1–6 headings, Ctrl+0 plain text, Ctrl+Shift+8 bullets, Ctrl+Shift+7 numbers.
-- The flavor (CommonMark for now) is a `Flavor` object of parser extensions, so other flavors can be added later.
+- Formatting keys insert Markdown syntax in either pane (Ctrl+B inserts `**|**` or wraps the selection).
+  Every command is registered in the command registry with an id, label, menu group, and optional key; the toolbar, menus, cheat sheet (Ctrl+/), and both panes' key handling all use it.
+- The source is auto-formatted with Prettier: right after each edit made in the preview, and when focus moves from the source to the preview, never while typing in the source.
+  Formatting never touches the whitespace or empty markup right at the cursor.
+- Layouts: side by side, or thumbnail (the focused pane fills the window; the other is a small live thumbnail).
+- The flavor is GitHub Flavored Markdown (tables, task lists, strikethrough, autolinks, footnotes); `Flavor` objects keep CommonMark available.
 
 ## Layout
 
@@ -22,7 +26,10 @@ It runs on the web and in Electron.
   - `runs.ts`: maps between rendered-text positions and source positions.
   - `commands.ts`: editing commands like bold, headings, and lists, as pure functions.
   - `navigation.ts`: moving and deleting by rendered character, for the focused preview.
-- `src/web/`: the two panes (CodeMirror 6 for the source, plus the preview), focus switching, and preview keyboard handling.
+- `src/core/` also has `blocks.ts`, `links.ts`, `tables.ts` (more commands), `format.ts` (Prettier auto-format), `outline.ts`, `activeFormats.ts`, `textStats.ts`.
+- `src/web/`: `main.ts` creates the panes and an `AppContext` (`context.ts`) and calls each feature's `setup…` function.
+  `commandRegistry.ts` holds the commands; `commands.ts`, `tableCommands.ts`, and `editCommands.ts` register them.
+  Other features each have their own module: toolbar, menu, outline, status bar, layout, auto-format, sync scroll.
 - `electron/`: the desktop shell, loading the web build.
 
 ## Building and testing

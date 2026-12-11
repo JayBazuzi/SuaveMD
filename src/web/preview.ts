@@ -1,17 +1,19 @@
 import { render } from "../core/render.ts";
+import type { SourceRange } from "../core/navigation.ts";
 import { runPositionAt, sourceOffsetAt, type TextRun } from "../core/runs.ts";
 
 export class Preview {
   runs: TextRun[] = [];
   readonly input = document.createElement("textarea");
   private readonly content = document.createElement("div");
+  private readonly searchLayer = document.createElement("div");
   private readonly overlay = document.createElement("div");
 
   constructor(private readonly element: HTMLElement) {
     this.input.className = "preview-input";
     this.input.setAttribute("aria-label", "Preview input");
     this.input.spellcheck = false;
-    element.append(this.content, this.overlay, this.input);
+    element.append(this.content, this.searchLayer, this.overlay, this.input);
   }
 
   update(source: string): void {
@@ -20,18 +22,11 @@ export class Preview {
     this.runs = rendered.runs;
   }
 
-  showSelection(anchor: number, head: number, focused: boolean): void {
+  showSelection(anchor: number, head: number, focused: boolean, scroll = true): void {
     this.overlay.replaceChildren();
     if (anchor !== head) {
-      const start = this.domPointAt(Math.min(anchor, head));
-      const end = this.domPointAt(Math.max(anchor, head));
-      if (start && end) {
-        const range = document.createRange();
-        range.setStart(start.node, start.offset);
-        range.setEnd(end.node, end.offset);
-        for (const rect of range.getClientRects()) {
-          this.overlay.append(this.box("preview-selection", rect));
-        }
+      for (const rect of this.rectsOf(Math.min(anchor, head), Math.max(anchor, head))) {
+        this.overlay.append(this.box("preview-selection", rect));
       }
     }
     const rect = this.caretRectAt(head);
@@ -42,7 +37,15 @@ export class Preview {
     this.overlay.append(caret);
     this.input.style.left = caret.style.left;
     this.input.style.top = caret.style.top;
-    caret.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (scroll) caret.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  showSearchMatches(matches: SourceRange[]): void {
+    this.searchLayer.replaceChildren(
+      ...matches.flatMap(({ from, to }) =>
+        this.rectsOf(from, to).map((rect) => this.box("preview-search-match", rect)),
+      ),
+    );
   }
 
   caretRectAt(sourceOffset: number): DOMRect | undefined {
@@ -72,6 +75,16 @@ export class Preview {
     const element = point.node instanceof Element ? point.node : point.node.parentElement;
     const block = element?.closest<HTMLElement>("[data-s]");
     return block ? Number(block.dataset.s) : undefined;
+  }
+
+  private rectsOf(from: number, to: number): DOMRect[] {
+    const start = this.domPointAt(from);
+    const end = this.domPointAt(to);
+    if (!start || !end) return [];
+    const range = document.createRange();
+    range.setStart(start.node, start.offset);
+    range.setEnd(end.node, end.offset);
+    return [...range.getClientRects()];
   }
 
   private domPointAt(sourceOffset: number): DomPoint | undefined {

@@ -1,6 +1,20 @@
 import { describe, expect, test } from "vitest";
 import { parseCursor, showCursor } from "./cursorNotation.ts";
-import { characterAfter, characterBefore, documentEnd, documentStart, moveLeft, moveRight } from "./navigation.ts";
+import {
+  blockTextRange,
+  characterAfter,
+  characterBefore,
+  documentEnd,
+  documentStart,
+  moveLeft,
+  moveRight,
+  moveWordLeft,
+  moveWordRight,
+  type SourceRange,
+  wordAfter,
+  wordAt,
+  wordBefore,
+} from "./navigation.ts";
 import { render } from "./render.ts";
 import type { TextRun } from "./runs.ts";
 
@@ -183,5 +197,113 @@ describe("the character before the cursor", () => {
 
   test("is nothing at the start of the document", () => {
     expect(before("|a")).toBe("(nothing)");
+  });
+});
+
+describe("moving by word", () => {
+  function wordRight(markedMarkdown: string): string {
+    return moved(markedMarkdown, moveWordRight);
+  }
+
+  function wordLeft(markedMarkdown: string): string {
+    return moved(markedMarkdown, moveWordLeft);
+  }
+
+  test("right goes to the end of the next word", () => {
+    expect(wordRight("|one two")).toBe("one| two");
+    expect(wordRight("one| two")).toBe("one two|");
+  });
+
+  test("right stops at the end of a bold word inside its markers", () => {
+    expect(wordRight("a |**bold** x")).toBe("a **bold|** x");
+  });
+
+  test("right treats punctuation as its own word", () => {
+    expect(wordRight("one|, two")).toBe("one,| two");
+  });
+
+  test("right goes from the end of a block to the start of the next", () => {
+    expect(wordRight("one|\n\n## two")).toBe("one\n\n## |two");
+  });
+
+  test("right stays put at the end of the document", () => {
+    expect(wordRight("one|")).toBe("one|");
+  });
+
+  test("left goes to the start of the previous word", () => {
+    expect(wordLeft("one two|")).toBe("one |two");
+    expect(wordLeft("one |two")).toBe("|one two");
+  });
+
+  test("left stops at the start of an italic word inside its markers", () => {
+    expect(wordLeft("x *italic*| y")).toBe("x *|italic* y");
+  });
+
+  test("left goes from the start of a block to the end of the previous", () => {
+    expect(wordLeft("- one\n- |two")).toBe("- one|\n- two");
+  });
+});
+
+describe("deleting by word", () => {
+  function deleted(markedMarkdown: string, find: (runs: TextRun[], sourceOffset: number) => SourceRange[]): string {
+    const { doc, selection } = parseCursor(markedMarkdown);
+    const ranges = find(render(doc).runs, selection.from);
+    return ranges.reduceRight((text, { from, to }) => text.slice(0, from) + text.slice(to), doc);
+  }
+
+  test("backward deletes the word before the cursor", () => {
+    expect(deleted("one two|", wordBefore)).toBe("one ");
+  });
+
+  test("forward deletes the word after the cursor and the spaces before it", () => {
+    expect(deleted("one| two three", wordAfter)).toBe("one three");
+  });
+
+  test("deletes only visible text, leaving the markers", () => {
+    expect(deleted("a **bold**|", wordBefore)).toBe("a ****");
+  });
+
+  test("deletes visible text on both sides of markers", () => {
+    expect(deleted("|**bo**ld x", wordAfter)).toBe("**** x");
+  });
+});
+
+describe("the word at the cursor", () => {
+  function word(markedMarkdown: string): string {
+    return selected(markedMarkdown, wordAt);
+  }
+
+  test("is the whole word around the cursor", () => {
+    expect(word("one t|wo three")).toBe("one {two} three");
+  });
+
+  test("is the word before the cursor at its end", () => {
+    expect(word("one two| three")).toBe("one {two} three");
+  });
+
+  test("is inside the markers of a bold word", () => {
+    expect(word("a **bo|ld** c")).toBe("a **{bold}** c");
+  });
+
+  test("is a run of spaces between words", () => {
+    expect(word("one |  two")).toBe("one{   }two");
+  });
+});
+
+describe("the text of the block at the cursor", () => {
+  function block(markedMarkdown: string): string {
+    return selected(markedMarkdown, blockTextRange);
+  }
+
+  test("is the paragraph's text", () => {
+    expect(block("# Title\n\nSome **bo|ld** text\n\nNext")).toBe("# Title\n\n{Some **bold** text}\n\nNext");
+  });
+
+  test("is the heading's text without its marker", () => {
+    expect(block("# Ti|tle\n\nText")).toBe("# {Title}\n\nText");
+  });
+
+  test("is one list item's text", () => {
+    expect(block("- one\n- t|wo\n- three")).toBe("- one\n- {two}\n- three");
   });
 });
