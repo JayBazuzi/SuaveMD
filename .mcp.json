@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "suavemd": {
+      "command": "node",
+      "args": ["mcp/suavemd.js"]
+    }
+  }
+}

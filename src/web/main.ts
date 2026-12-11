@@ -27,6 +27,7 @@ import { setupTableCommands } from "./tableCommands.ts";
 import type { AppContext, Pane } from "./context.ts";
 import { onDoubleTapCtrl } from "./doubleTap.ts";
 import { Preview } from "./preview.ts";
+import { setupAi } from "./ai.ts";
 import { setupAutoFormat } from "./autoFormat.ts";
 import { setupCheatSheet } from "./cheatSheet.ts";
 import { setupLayout } from "./layout.ts";
@@ -176,6 +177,7 @@ setupStatusBar(context);
 setupLayout(context);
 setupAutoFormat(context);
 setupSyncScroll(context);
+setupAi(context);
 
 preview.update(view.state.doc.toString());
 setActivePane("source");
