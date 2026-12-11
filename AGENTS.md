@@ -16,6 +16,8 @@ It runs on the web and in Electron.
   Every command is registered in the command registry with an id, label, menu group, and optional key; the toolbar, menus, cheat sheet (Ctrl+/), and both panes' key handling all use it.
 - The source is auto-formatted with Prettier: right after each edit made in the preview, and when focus moves from the source to the preview, never while typing in the source.
   Formatting never touches the whitespace or empty markup right at the cursor.
+- New, Open, Save, and Save As use native dialogs in Electron and the File System Access API on the web (downloading where it's missing).
+  Once the document has a file, edits are saved to it a second after typing stops; the document is also kept in local storage, so a reload or restart brings it back.
 - Layouts: side by side, or thumbnail (the focused pane fills the window; the other is a small live thumbnail).
 - An `@ai` line is an instruction to an AI agent, sent once the cursor leaves the line (Electron only).
   Claude Code connects through the `suavemd` MCP server (`.mcp.json`), started with `claude --dangerously-load-development-channels server:suavemd`; it hears each instruction as a channel event and edits the document with `get_document` and `replace_text`.
@@ -35,6 +37,7 @@ It runs on the web and in Electron.
 - The preview is styled after GitHub's Markdown rendering (`preview-content.css`), including GitHub alerts (`> [!NOTE]`).
 - `.github/workflows/pages.yml` deploys the web build to GitHub Pages on every push to `main`.
 - `electron/`: the desktop shell, loading the web build.
+  `files.js` opens and saves files.
   `aiBridge.js` serves the document and `@ai` instructions on `127.0.0.1:7465`; `preload.cjs` connects it to `src/web/ai.ts`.
 - `mcp/suavemd.js`: the stdio MCP server Claude Code launches; it talks to the AI bridge.
 

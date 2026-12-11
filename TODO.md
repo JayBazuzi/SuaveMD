@@ -8,9 +8,7 @@
 
 ## Features not built yet
 
-1. Open, Save, Save As, New, and recent files.
-1. Unsaved-changes marker, prompt on close, and autosave or recovery.
-   The web version loses the document on reload.
+1. Recent files.
 1. Insert images, including drag-and-drop and pasting an image.
 1. Print and export to HTML or PDF.
 1. Inline code shortcut (Ctrl+E).

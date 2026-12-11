@@ -1,7 +1,7 @@
 import { allCommands, registerCommands, shortcutLabel } from "./commandRegistry.ts";
 import type { AppContext } from "./context.ts";
 
-const groups = ["Format", "Paragraph", "Insert", "Table", "Edit", "View"];
+const groups = ["File", "Format", "Paragraph", "Insert", "Table", "Edit", "View"];
 
 const gestures: [string, string][] = [
   ["Double-tap Ctrl", "Switch between the Markdown and preview panes"],

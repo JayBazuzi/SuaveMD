@@ -6,6 +6,13 @@ const danger = (path: string) => `<path class="danger" d="${path}"/>`;
 const plus = (path: string) => `<path class="positive" d="${path}"/>`;
 
 const icons = {
+  newFile:
+    '<path d="M14 2.5H6.5a1.5 1.5 0 0 0-1.5 1.5v16a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5V7.5z"/><path d="M14 2.5v5h5"/>',
+  openFile: '<path d="M2.5 19.5v-14a1 1 0 0 1 1-1h5l2 2.5h8a1 1 0 0 1 1 1v2.5M2.5 19.5l3-9h17l-3 9z"/>',
+  saveFile:
+    '<path d="M4.5 3h12l3.5 3.5v13a1.5 1.5 0 0 1-1.5 1.5h-14A1.5 1.5 0 0 1 3 19.5v-15A1.5 1.5 0 0 1 4.5 3z"/><path d="M7 3v5h9V3M7 21v-7h10v7"/>',
+  saveFileAs:
+    '<path d="M11 21H4.5A1.5 1.5 0 0 1 3 19.5v-15A1.5 1.5 0 0 1 4.5 3h12l3.5 3.5V10"/><path d="M7 3v5h9V3"/><path class="positive" d="M14 21v-2.5l5.5-5.5 2.5 2.5-5.5 5.5z"/>',
   bulletList:
     '<circle class="dot" cx="4.5" cy="6" r="1.4"/><circle class="dot" cx="4.5" cy="12" r="1.4"/><circle class="dot" cx="4.5" cy="18" r="1.4"/><path d="M9 6h12M9 12h12M9 18h12"/>',
   numberedList:

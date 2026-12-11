@@ -201,6 +201,15 @@ export function setupRibbon(context: AppContext): void {
   // Tabs
 
   const tabs: Record<string, HTMLElement[]> = {
+    File: [
+      group(
+        "File",
+        large("newFile", "newFile", "New"),
+        large("openFile", "openFile", "Open"),
+        large("saveFile", "saveFile", "Save"),
+        large("saveFileAs", "saveFileAs", "Save As"),
+      ),
+    ],
     Home: [
       group(
         "Font",

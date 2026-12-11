@@ -1,11 +1,13 @@
 import { aiInstructions, type AiInstruction } from "../core/aiInstructions.ts";
 import type { AppContext } from "./context.ts";
+import type { FileBridge } from "./files.ts";
 
 /** The connection to the AI bridge, exposed by the Electron preload script. */
 interface SuaveBridge {
   sendDocument(markdown: string): void;
   sendInstruction(instruction: AiInstruction): void;
   onReplace(listener: (change: { oldText: string; newText: string }) => void): void;
+  files: FileBridge;
 }
 
 declare global {

@@ -2,6 +2,7 @@ import { app, BrowserWindow, Menu, net, protocol, shell } from "electron";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { startAiBridge } from "./aiBridge.js";
+import { handleFiles } from "./files.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -32,6 +33,7 @@ function createWindow() {
   window.webContents.on("context-menu", (_event, params) => showContextMenu(window, params));
   window.loadURL("app://suavemd/index.html");
   startAiBridge(window);
+  handleFiles(window);
 }
 
 function showContextMenu(window, params) {
