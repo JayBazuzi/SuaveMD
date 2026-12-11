@@ -42,7 +42,37 @@ describe("bold", () => {
   });
 });
 
+describe("bold inside bold text", () => {
+  test("removes the bold around the cursor", () => {
+    expect(press(toggleBold, "a **bo|ld** b")).toBe("a bo|ld b");
+  });
+
+  test("removes underscore bold too", () => {
+    expect(press(toggleBold, "__bo|ld__")).toBe("bo|ld");
+  });
+
+  test("removes the bold around nested italic", () => {
+    expect(press(toggleBold, "**a *b|* c**")).toBe("a *b|* c");
+  });
+
+  test("unbolds a selection at the start", () => {
+    expect(press(toggleBold, "**{Ctr}l+1**")).toBe("{Ctr}**l+1**");
+  });
+
+  test("unbolds a selection at the end", () => {
+    expect(press(toggleBold, "**Ctr{l+1}**")).toBe("**Ctr**{l+1}");
+  });
+
+  test("unbolds a selection in the middle", () => {
+    expect(press(toggleBold, "**a{b}c**")).toBe("**a**{b}**c**");
+  });
+});
+
 describe("italic", () => {
+  test("removes the italic around the cursor", () => {
+    expect(press(toggleItalic, "*it|al*")).toBe("it|al");
+  });
+
   test("inserts empty markers around the cursor", () => {
     expect(press(toggleItalic, "Hello |")).toBe("Hello *|*");
   });

@@ -1,3 +1,6 @@
+import { fromMarkdown } from "mdast-util-from-markdown";
+import type { Nodes } from "mdast";
+
 export interface Selection {
   from: number;
   to: number;
@@ -50,6 +53,8 @@ function toggleDelimiter(delimiter: string): Command {
         selection: { from, to: to - 2 * length },
       };
     }
+    const span = enclosingSpan(doc, { from, to }, length === 2 ? "strong" : "emphasis", length);
+    if (span) return unwrapWithin(doc, span, { from, to }, length);
     return {
       changes: [
         { from, to: from, insert: delimiter },
@@ -57,6 +62,43 @@ function toggleDelimiter(delimiter: string): Command {
       ],
       selection: { from: from + length, to: to + length },
     };
+  };
+}
+
+interface Span {
+  start: number;
+  end: number;
+}
+
+function enclosingSpan(
+  doc: string,
+  { from, to }: Selection,
+  type: "strong" | "emphasis",
+  length: number,
+): Span | undefined {
+  let innermost: Span | undefined;
+  const visit = (node: Nodes) => {
+    const start = node.position?.start.offset ?? 0;
+    const end = node.position?.end.offset ?? 0;
+    if (node.type === type && start + length <= from && to <= end - length) innermost = { start, end };
+    if ("children" in node) node.children.forEach(visit);
+  };
+  visit(fromMarkdown(doc));
+  return innermost;
+}
+
+/** Removes formatting from the selection, keeping it on any text in the span outside the selection. */
+function unwrapWithin(doc: string, { start, end }: Span, { from, to }: Selection, length: number): Edit {
+  const marker = doc.slice(start, start + length);
+  const keepBefore = from !== to && from > start + length;
+  const keepAfter = from !== to && to < end - length;
+  const shift = keepBefore ? length : -length;
+  return {
+    changes: [
+      keepBefore ? { from, to: from, insert: marker } : { from: start, to: start + length, insert: "" },
+      keepAfter ? { from: to, to, insert: marker } : { from: end - length, to: end, insert: "" },
+    ],
+    selection: { from: from + shift, to: to + shift },
   };
 }
 
