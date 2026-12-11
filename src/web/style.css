@@ -59,7 +59,7 @@ main {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  border: 2px solid var(--border);
+  border: 1px solid var(--border);
 }
 
 .pane.active {
@@ -67,8 +67,8 @@ main {
 }
 
 .pane-title {
-  padding: 0.35em 1em;
-  font-size: 0.85em;
+  padding: 0.15em 0.8em;
+  font-size: 0.75em;
   font-weight: 600;
   background: var(--title-bg);
   color: var(--muted);
