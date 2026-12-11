@@ -3,6 +3,7 @@ import { insertTable } from "../core/tables.ts";
 import { findCommand, shortcutLabel } from "./commandRegistry.ts";
 import type { AppContext } from "./context.ts";
 import { icon, type IconName } from "./icons.ts";
+import { isDictating } from "./voice.ts";
 
 interface ButtonSpec {
   /** The command the button runs, and whose label and key make the tooltip. */
@@ -232,6 +233,7 @@ export function setupRibbon(context: AppContext): void {
       ),
       group("Links", large("link", "link", "Link", { isOn: () => false })),
       group("Text", large("horizontalRule", "horizontalRule", "Horizontal Line")),
+      group("Voice", large("dictate", "microphone", "Dictate", { isOn: isDictating })),
     ],
     Table: [
       group(

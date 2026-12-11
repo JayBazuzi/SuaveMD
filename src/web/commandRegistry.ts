@@ -53,6 +53,7 @@ const punctuation: Record<string, string> = {
   BracketRight: "]",
   Semicolon: ";",
   Quote: "'",
+  Space: "Space",
 };
 
 /** "Mod-Alt-Shift-<key>", using physical keys for digits and punctuation so Shift doesn't change them. */

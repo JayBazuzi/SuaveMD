@@ -34,6 +34,7 @@ import { setupLayout } from "./layout.ts";
 import { setupOutline } from "./outline.ts";
 import { setupStatusBar } from "./statusBar.ts";
 import { setupSyncScroll } from "./syncScroll.ts";
+import { setupVoice } from "./voice.ts";
 import { setupRibbon } from "./ribbon.ts";
 import "./style.css";
 import "./preview-content.css";
@@ -178,6 +179,7 @@ setupLayout(context);
 setupAutoFormat(context);
 setupSyncScroll(context);
 setupAi(context);
+setupVoice(context);
 
 preview.update(view.state.doc.toString());
 setActivePane("source");

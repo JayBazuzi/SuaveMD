@@ -20,6 +20,8 @@ const icons = {
   replace: '<path d="M3 8h14M14 4.5L17.5 8 14 11.5M21 16H7M10 12.5L6.5 16l3.5 3.5"/>',
   table: `${tableGrid(2.5, 3.5, 19, 17)}<rect class="fill" x="2.5" y="3.5" width="19" height="5" rx="1"/><path d="M2.5 8.5h19M2.5 14.5h19M9 3.5v17M15 3.5v17"/>`,
   link: '<path d="M10 13.5a4.5 4.5 0 0 0 6.8.5l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.7 1.7"/><path d="M14 10.5a4.5 4.5 0 0 0-6.8-.5l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.7-1.7"/>',
+  microphone:
+    '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
   horizontalRule: '<path class="faint" d="M5 5h14M5 8h10M5 16h14M5 19h10"/><path d="M2.5 12h19"/>',
   tableAddRow: `${tableGrid(2.5, 2.5, 19, 11)}<path d="M2.5 8h19M9 2.5v11M15 2.5v11"/>${plus("M12 16v6M9 19h6")}`,
   tableAddColumn: `${tableGrid(2.5, 2.5, 11, 19)}<path d="M8 2.5v19M2.5 9h11M2.5 15h11"/>${plus("M16 12h6M19 9v6")}`,

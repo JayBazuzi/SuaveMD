@@ -1,9 +1,20 @@
-import { app, BrowserWindow, Menu, shell } from "electron";
+import { app, BrowserWindow, Menu, net, protocol, shell } from "electron";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { startAiBridge } from "./aiBridge.js";
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+
+// Serve the web build from app:// rather than file://, so it can fetch its own files (the speech model's wasm).
+protocol.registerSchemesAsPrivileged([
+  { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true } },
+]);
+
+function serveApp() {
+  protocol.handle("app", (request) =>
+    net.fetch(pathToFileURL(path.join(root, "dist", decodeURIComponent(new URL(request.url).pathname))).toString()),
+  );
+}
 
 function createWindow() {
   const window = new BrowserWindow({
@@ -19,7 +30,7 @@ function createWindow() {
   });
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.on("context-menu", (_event, params) => showContextMenu(window, params));
-  window.loadFile(path.join(root, "dist", "index.html"));
+  window.loadURL("app://suavemd/index.html");
   startAiBridge(window);
 }
 
@@ -41,5 +52,8 @@ function showContextMenu(window, params) {
   Menu.buildFromTemplate([...spelling, { role: "cut" }, { role: "copy" }, { role: "paste" }]).popup({ window });
 }
 
-app.whenReady().then(createWindow);
+app.whenReady().then(() => {
+  serveApp();
+  createWindow();
+});
 app.on("window-all-closed", () => app.quit());
