@@ -21,7 +21,7 @@
   --muted: #9aa0ab;
   --accent: #4a8cff;
   --code-bg: #2c313a;
-  --inactive-bg: #282c34;
+  --inactive-bg: #111318;
   --title-bg: #2c313a;
   --chrome-bg: #252931;
   --hover-bg: #343944;
@@ -95,6 +95,11 @@ main {
 .pane:not(.active) #source,
 .pane:not(.active) #preview {
   background: var(--inactive-bg);
+}
+
+:root[data-theme="dark"] #source .cm-editor,
+:root[data-theme="dark"] #source .cm-gutters {
+  background-color: transparent !important;
 }
 
 #source .cm-editor {
