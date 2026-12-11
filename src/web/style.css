@@ -13,19 +13,61 @@ main {
   height: 100%;
 }
 
+.pane {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: 2px solid #ddd;
+}
+
+.pane.active {
+  border-color: #2563eb;
+}
+
+.pane-title {
+  padding: 0.35em 1em;
+  font-size: 0.85em;
+  font-weight: 600;
+  background: #e5e5e5;
+  color: #666;
+}
+
+.pane.active .pane-title {
+  background: #2563eb;
+  color: #fff;
+}
+
+.pane-title .hint {
+  float: right;
+  font-weight: normal;
+  opacity: 0.75;
+}
+
 #source,
 #preview {
   flex: 1;
-  min-width: 0;
+  min-height: 0;
   overflow: auto;
 }
 
-#source {
-  border-right: 1px solid #ddd;
+.pane:not(.active) #source,
+.pane:not(.active) #preview {
+  background: #f4f4f4;
 }
 
 #source .cm-editor {
   height: 100%;
+}
+
+.pane:not(.active) .cm-editor .cm-cursorLayer {
+  display: block !important;
+  animation: none !important;
+}
+
+.pane:not(.active) .cm-editor .cm-cursor {
+  display: block !important;
+  border-left-color: #999;
 }
 
 #preview {
@@ -41,7 +83,7 @@ main {
 }
 
 #preview pre {
-  background: #f6f6f6;
+  background: #eee;
   padding: 0.75em;
 }
 
@@ -50,6 +92,18 @@ main {
   margin-left: 0;
   padding-left: 1em;
   color: #555;
+}
+
+.preview-input {
+  position: absolute;
+  width: 1px;
+  height: 1em;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  resize: none;
+  overflow: hidden;
+  pointer-events: none;
 }
 
 .preview-caret {
@@ -61,7 +115,7 @@ main {
 }
 
 .preview-caret.unfocused {
-  background: #aaa;
+  background: #999;
   animation: none;
 }
 

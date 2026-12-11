@@ -19,6 +19,8 @@ export function render(source: string, flavor: Flavor = commonMark): Rendered {
 class Renderer {
   private readonly runs: TextRun[] = [];
   private readonly definitions = new Map<string, Definition>();
+  private block = -1;
+  private inTextBlock = false;
 
   constructor(
     private readonly source: string,
@@ -41,9 +43,9 @@ class Renderer {
       case "root":
         return this.children(node, false);
       case "paragraph":
-        return tight ? this.children(node, false) : `<p${s}>${this.children(node, false)}</p>`;
+        return this.textBlock(() => (tight ? this.children(node, false) : `<p${s}>${this.children(node, false)}</p>`));
       case "heading":
-        return `<h${node.depth}${s}>${this.children(node, false)}</h${node.depth}>`;
+        return this.textBlock(() => `<h${node.depth}${s}>${this.children(node, false)}</h${node.depth}>`);
       case "thematicBreak":
         return `<hr${s}>`;
       case "blockquote":
@@ -56,9 +58,13 @@ class Renderer {
       case "listItem":
         return `<li${s}>${this.children(node, tight)}</li>`;
       case "code":
-        return `<pre${s}><code>${this.text(node, node.value, codeContentStart(this.source, node))}</code></pre>`;
-      case "html":
-        return `<code class="raw-html"${s}>${this.text(node, node.value)}</code>`;
+        return this.textBlock(
+          () => `<pre${s}><code>${this.text(node, node.value, codeContentStart(this.source, node))}</code></pre>`,
+        );
+      case "html": {
+        const html = () => `<code class="raw-html"${s}>${this.text(node, node.value)}</code>`;
+        return this.inTextBlock ? html() : this.textBlock(html);
+      }
       case "text":
         return this.text(node, node.value);
       case "emphasis":
@@ -68,6 +74,7 @@ class Renderer {
       case "inlineCode":
         return `<code${s}>${this.text(node, node.value)}</code>`;
       case "break":
+        this.block++;
         return `<br${s}>`;
       case "link":
         return `<a${s}${linkAttributes(node.url, node.title)}>${this.children(node, false)}</a>`;
@@ -88,8 +95,17 @@ class Renderer {
     }
   }
 
+  private textBlock(render: () => string): string {
+    this.block++;
+    const outer = this.inTextBlock;
+    this.inTextBlock = true;
+    const html = render();
+    this.inTextBlock = outer;
+    return html;
+  }
+
   private text(node: Nodes, value: string, from = start(node)): string {
-    const runs = alignRuns(this.source, from, end(node), value);
+    const runs = alignRuns(this.source, from, end(node), value, this.block);
     return runs
       .map((run) => {
         const index = this.runs.push(run) - 1;

@@ -1,5 +1,13 @@
 import { describe, expect, test } from "vitest";
-import { applyEdit, toggleBold, toggleItalic, type Command } from "./commands.ts";
+import {
+  applyEdit,
+  setHeading,
+  toggleBold,
+  toggleBulletList,
+  toggleItalic,
+  toggleNumberedList,
+  type Command,
+} from "./commands.ts";
 import { parseCursor, showCursor } from "./cursorNotation.ts";
 
 function press(command: Command, marked: string): string {
@@ -49,5 +57,75 @@ describe("italic", () => {
 
   test("leaves bold behind when removed from bold italic", () => {
     expect(press(toggleItalic, "***{this}***")).toBe("**{this}**");
+  });
+});
+
+describe("heading", () => {
+  test("makes the line a heading", () => {
+    expect(press(setHeading(2), "Hel|lo")).toBe("## Hel|lo");
+  });
+
+  test("replaces an existing level", () => {
+    expect(press(setHeading(3), "# Hel|lo")).toBe("### Hel|lo");
+  });
+
+  test("toggles off at the same level", () => {
+    expect(press(setHeading(2), "## Hel|lo")).toBe("Hel|lo");
+  });
+
+  test("level 0 removes the heading", () => {
+    expect(press(setHeading(0), "### Hel|lo")).toBe("Hel|lo");
+  });
+
+  test("applies to every touched line and keeps the selection", () => {
+    expect(press(setHeading(1), "{one\ntwo}\nthree")).toBe("# {one\n# two}\nthree");
+  });
+
+  test("skips a line when the selection ends at its start", () => {
+    expect(press(setHeading(1), "{one\n}two")).toBe("# {one\n}two");
+  });
+
+  test("leaves blank lines alone", () => {
+    expect(press(setHeading(1), "{one\n\ntwo}")).toBe("# {one\n\n# two}");
+  });
+
+  test("goes inside a list item", () => {
+    expect(press(setHeading(2), "- Hel|lo")).toBe("- ## Hel|lo");
+  });
+
+  test("goes inside a quote", () => {
+    expect(press(setHeading(1), "> ## Hel|lo")).toBe("> # Hel|lo");
+  });
+});
+
+describe("bullet list", () => {
+  test("starts a list on an empty line", () => {
+    expect(press(toggleBulletList, "|")).toBe("- |");
+  });
+
+  test("bullets every touched line", () => {
+    expect(press(toggleBulletList, "{one\ntwo}")).toBe("- {one\n- two}");
+  });
+
+  test("replaces numbers and keeps indentation", () => {
+    expect(press(toggleBulletList, "  3. Hel|lo")).toBe("  - Hel|lo");
+  });
+
+  test("removes markers when all lines are bullets", () => {
+    expect(press(toggleBulletList, "{- one\n* two\n\n+ three}")).toBe("{one\ntwo\n\nthree}");
+  });
+});
+
+describe("numbered list", () => {
+  test("numbers touched lines in order, skipping blank ones", () => {
+    expect(press(toggleNumberedList, "{one\n\ntwo}")).toBe("1. {one\n\n2. two}");
+  });
+
+  test("replaces bullets", () => {
+    expect(press(toggleNumberedList, "{- one\n- two}")).toBe("{1. one\n2. two}");
+  });
+
+  test("removes markers when all lines are numbered", () => {
+    expect(press(toggleNumberedList, "{1. one\n2. two}")).toBe("{one\ntwo}");
   });
 });

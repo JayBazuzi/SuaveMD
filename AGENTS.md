@@ -7,9 +7,12 @@ It runs on the web and in Electron.
 
 - The Markdown text is the only document.
   The preview is a render of it, redrawn on every change.
-- Clicking or dragging in the preview sets the cursor or selection in the source editor, which keeps focus, so typing always edits the Markdown.
-- The preview draws the source cursor and selection where they fall in the rendered text.
-- Formatting keys insert Markdown syntax: Ctrl+B inserts `**|**` or wraps the selection.
+- There is one cursor and selection, in the source; the preview draws them where they fall in the rendered text.
+- One pane has focus at a time, shown by its blue title bar and border; the other is shaded with a grey cursor.
+  Click a pane or double-tap Ctrl to switch.
+- With the preview focused, keys follow the rendered layout: Up/Down by rendered line, Left/Right step over hidden markup, Backspace/Delete remove visible characters.
+  Typing still edits the Markdown.
+- Formatting keys insert Markdown syntax in either pane: Ctrl+B inserts `**|**` or wraps the selection, Ctrl+I italic, Ctrl+1–6 headings, Ctrl+0 plain text, Ctrl+Shift+8 bullets, Ctrl+Shift+7 numbers.
 - The flavor (CommonMark for now) is a `Flavor` object of parser extensions, so other flavors can be added later.
 
 ## Layout
@@ -17,8 +20,9 @@ It runs on the web and in Electron.
 - `src/core/`: no UI, fully unit tested.
   - `render.ts`: Markdown to HTML; each piece of rendered text is a "run" that knows its source range.
   - `runs.ts`: maps between rendered-text positions and source positions.
-  - `commands.ts`: editing commands like bold and italic, as pure functions.
-- `src/web/`: the two panes (CodeMirror 6 for the source, plus the preview).
+  - `commands.ts`: editing commands like bold, headings, and lists, as pure functions.
+  - `navigation.ts`: moving and deleting by rendered character, for the focused preview.
+- `src/web/`: the two panes (CodeMirror 6 for the source, plus the preview), focus switching, and preview keyboard handling.
 - `electron/`: the desktop shell, loading the web build.
 
 ## Building and testing

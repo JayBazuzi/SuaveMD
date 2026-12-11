@@ -72,6 +72,79 @@ function runAfter(doc: string, position: number, ch: string): number {
   return count;
 }
 
+interface Line {
+  start: number;
+  text: string;
+}
+
+function touchedLines(doc: string, { from, to }: Selection): Line[] {
+  const lines: Line[] = [];
+  let start = 0;
+  for (const text of doc.split("\n")) {
+    const end = start + text.length;
+    const touched = from === to ? from <= end && to >= start : from <= end && (to > start || start === from);
+    if (touched && start <= to) lines.push({ start, text });
+    start = end + 1;
+  }
+  return lines;
+}
+
+/** Replaces a region of each touched line, and keeps the selection on the same text. */
+function editLines(doc: string, selection: Selection, replace: (lines: Line[]) => Change[]): Edit {
+  const changes = replace(touchedLines(doc, selection));
+  const shift = (position: number) =>
+    changes.reduce((total, c) => {
+      if (c.to <= position) return total + c.insert.length - (c.to - c.from);
+      if (c.from < position) return total + c.from + c.insert.length - position;
+      return total;
+    }, position);
+  return { changes, selection: { from: shift(selection.from), to: shift(selection.to) } };
+}
+
+const headingPrefix = /^(#{1,6})( +|$)/;
+const containerPrefix = /^(?:\s*(?:>\s?|[-*+]\s+|\d{1,9}[.)]\s+))*/;
+const bulletMarker = /^(\s*)([-*+]) +/;
+const numberMarker = /^(\s*)\d+\. +/;
+
+/** Blank lines are skipped, unless the only touched line is blank. */
+function contentLines(lines: Line[]): Line[] {
+  const content = lines.filter((line) => line.text.trim() !== "");
+  return lines.length === 1 ? lines : content;
+}
+
+export function setHeading(level: number): Command {
+  return (doc, selection) =>
+    editLines(doc, selection, (touched) => {
+      const lines = contentLines(touched);
+      const containerLength = (line: Line) => (containerPrefix.exec(line.text) as RegExpExecArray)[0].length;
+      const headingAfterContainer = (line: Line) => headingPrefix.exec(line.text.slice(containerLength(line)));
+      const levelOf = (line: Line) => headingAfterContainer(line)?.[1].length ?? 0;
+      const remove = level === 0 || lines.every((line) => levelOf(line) === level);
+      const prefix = remove ? "" : "#".repeat(level) + " ";
+      return lines.map((line) => {
+        const from = line.start + containerLength(line);
+        return { from, to: from + (headingAfterContainer(line)?.[0].length ?? 0), insert: prefix };
+      });
+    });
+}
+
+export const toggleBulletList: Command = toggleList(bulletMarker, () => "- ");
+export const toggleNumberedList: Command = toggleList(numberMarker, (index) => `${index + 1}. `);
+
+function toggleList(own: RegExp, marker: (index: number) => string): Command {
+  const other = own === bulletMarker ? numberMarker : bulletMarker;
+  return (doc, selection) =>
+    editLines(doc, selection, (touched) => {
+      const lines = contentLines(touched);
+      const remove = lines.every((line) => own.test(line.text));
+      return lines.map((line, index) => {
+        const indent = (/^\s*/.exec(line.text) as RegExpExecArray)[0].length;
+        const existing = (own.exec(line.text) ?? other.exec(line.text))?.[0].length ?? indent;
+        return { from: line.start + indent, to: line.start + existing, insert: remove ? "" : marker(index) };
+      });
+    });
+}
+
 export function applyEdit(doc: string, edit: Edit): string {
   const changes = [...edit.changes].sort((a, b) => b.from - a.from);
   return changes.reduce((text, change) => text.slice(0, change.from) + change.insert + text.slice(change.to), doc);

@@ -1,14 +1,17 @@
 import { render } from "../core/render.ts";
 import { runPositionAt, sourceOffsetAt, type TextRun } from "../core/runs.ts";
-import type { Selection } from "../core/commands.ts";
 
 export class Preview {
-  private runs: TextRun[] = [];
+  runs: TextRun[] = [];
+  readonly input = document.createElement("textarea");
   private readonly content = document.createElement("div");
   private readonly overlay = document.createElement("div");
 
   constructor(private readonly element: HTMLElement) {
-    element.append(this.content, this.overlay);
+    this.input.className = "preview-input";
+    this.input.setAttribute("aria-label", "Preview input");
+    this.input.spellcheck = false;
+    element.append(this.content, this.overlay, this.input);
   }
 
   update(source: string): void {
@@ -17,13 +20,12 @@ export class Preview {
     this.runs = rendered.runs;
   }
 
-  showSelection({ from, to }: Selection, focused: boolean): void {
+  showSelection(anchor: number, head: number, focused: boolean): void {
     this.overlay.replaceChildren();
-    const start = this.domPointAt(from);
-    if (!start) return;
-    if (from !== to) {
-      const end = this.domPointAt(to);
-      if (end) {
+    if (anchor !== head) {
+      const start = this.domPointAt(Math.min(anchor, head));
+      const end = this.domPointAt(Math.max(anchor, head));
+      if (start && end) {
         const range = document.createRange();
         range.setStart(start.node, start.offset);
         range.setEnd(end.node, end.offset);
@@ -32,13 +34,32 @@ export class Preview {
         }
       }
     }
-    const caretPoint = from === to ? start : this.domPointAt(to);
-    if (!caretPoint) return;
-    const caret = this.box("preview-caret", caretRect(caretPoint));
-    caret.classList.toggle("unfocused", !focused);
+    const rect = this.caretRectAt(head);
+    if (!rect) return;
+    const caret = this.box("preview-caret", rect);
     caret.style.width = "";
+    caret.classList.toggle("unfocused", !focused);
     this.overlay.append(caret);
+    this.input.style.left = caret.style.left;
+    this.input.style.top = caret.style.top;
     caret.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  caretRectAt(sourceOffset: number): DOMRect | undefined {
+    const point = this.domPointAt(sourceOffset);
+    return point ? caretRect(point) : undefined;
+  }
+
+  get contentRect(): DOMRect {
+    return this.content.getBoundingClientRect();
+  }
+
+  get viewportRect(): DOMRect {
+    return this.element.getBoundingClientRect();
+  }
+
+  scrollBy(pixels: number): void {
+    this.element.scrollTop += pixels;
   }
 
   sourceOffsetAtPoint(x: number, y: number): number | undefined {

@@ -2,6 +2,8 @@ export interface TextRun {
   text: string;
   sourceStart: number;
   sourceEnd: number;
+  /** Index of the block (paragraph, heading, code block, line after a hard break) the run is rendered in. */
+  block: number;
 }
 
 export interface RunPosition {
@@ -35,7 +37,7 @@ function offsetInRunAt(run: TextRun, sourceOffset: number): number {
   return sourceOffset >= run.sourceEnd ? run.text.length : 0;
 }
 
-function isOneToOne(run: TextRun): boolean {
+export function isOneToOne(run: TextRun): boolean {
   return run.text.length === run.sourceEnd - run.sourceStart;
 }
 
@@ -46,7 +48,7 @@ const characterReference = /^&(?:#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|[A-Za-z][A-Za
  * `source` between `from` and `to`, skipping markup the parser removed,
  * such as backslash escapes and indentation.
  */
-export function alignRuns(source: string, from: number, to: number, value: string): TextRun[] {
+export function alignRuns(source: string, from: number, to: number, value: string, block = 0): TextRun[] {
   const runs: TextRun[] = [];
   let current: TextRun | undefined;
   let p = from;
@@ -62,6 +64,7 @@ export function alignRuns(source: string, from: number, to: number, value: strin
           text: value.slice(i, i + length),
           sourceStart: p,
           sourceEnd: p + reference[0].length,
+          block,
         };
         runs.push(current);
         p += reference[0].length;
@@ -75,7 +78,7 @@ export function alignRuns(source: string, from: number, to: number, value: strin
           current.text += ch;
           current.sourceEnd++;
         } else {
-          current = { text: ch, sourceStart: p, sourceEnd: p + 1 };
+          current = { text: ch, sourceStart: p, sourceEnd: p + 1, block };
           runs.push(current);
         }
         p++;
@@ -86,7 +89,7 @@ export function alignRuns(source: string, from: number, to: number, value: strin
       p++;
     }
     if (!matched) {
-      runs.push({ text: value.slice(i), sourceStart: to, sourceEnd: to });
+      runs.push({ text: value.slice(i), sourceStart: to, sourceEnd: to, block });
       break;
     }
   }
