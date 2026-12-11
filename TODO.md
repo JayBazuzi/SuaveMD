@@ -38,3 +38,4 @@
 ## Testing
 
 1. Turn the ad hoc Electron scripts in `.ignore/` into committed end-to-end tests that run in CI.
+   See [END_TO_END_TESTS.md](END_TO_END_TESTS.md).
