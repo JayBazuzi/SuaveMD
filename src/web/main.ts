@@ -28,12 +28,12 @@ import type { AppContext, Pane } from "./context.ts";
 import { onDoubleTapCtrl } from "./doubleTap.ts";
 import { Preview } from "./preview.ts";
 import { setupAutoFormat } from "./autoFormat.ts";
+import { setupCheatSheet } from "./cheatSheet.ts";
 import { setupLayout } from "./layout.ts";
-import { setupMenu } from "./menu.ts";
 import { setupOutline } from "./outline.ts";
 import { setupStatusBar } from "./statusBar.ts";
 import { setupSyncScroll } from "./syncScroll.ts";
-import { setupToolbar } from "./toolbar.ts";
+import { setupRibbon } from "./ribbon.ts";
 import "./style.css";
 import "./preview-content.css";
 import "./chrome.css";
@@ -65,6 +65,9 @@ Type in either pane. Double-tap **Ctrl** to switch panes, or click one. Press **
 | **Tab**        | Next cell, or add a row   |
 
 > **Ctrl+Shift+.** quotes, too.
+
+> [!TIP]
+> GitHub-style alerts work: \`[!NOTE]\`, \`[!TIP]\`, \`[!IMPORTANT]\`, \`[!WARNING]\`, \`[!CAUTION]\`.
 `;
 
 const sourcePane = document.getElementById("source-pane")!;
@@ -166,8 +169,8 @@ const context: AppContext = {
 setupTableCommands();
 setupCommands();
 setupEditCommands(context);
-setupToolbar(context);
-setupMenu(context);
+setupRibbon(context);
+setupCheatSheet(context);
 setupOutline(context);
 setupStatusBar(context);
 setupLayout(context);

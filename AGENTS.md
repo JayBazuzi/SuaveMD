@@ -29,7 +29,9 @@ It runs on the web and in Electron.
 - `src/core/` also has `blocks.ts`, `links.ts`, `tables.ts` (more commands), `format.ts` (Prettier auto-format), `outline.ts`, `activeFormats.ts`, `textStats.ts`.
 - `src/web/`: `main.ts` creates the panes and an `AppContext` (`context.ts`) and calls each feature's `setup…` function.
   `commandRegistry.ts` holds the commands; `commands.ts`, `tableCommands.ts`, and `editCommands.ts` register them.
-  Other features each have their own module: toolbar, menu, outline, status bar, layout, auto-format, sync scroll.
+  Other features each have their own module: ribbon (Word-style, with `icons.ts`), cheat sheet, outline, status bar, layout, auto-format, sync scroll.
+- The preview is styled after GitHub's Markdown rendering (`preview-content.css`), including GitHub alerts (`> [!NOTE]`).
+- `.github/workflows/pages.yml` deploys the web build to GitHub Pages on every push to `main`.
 - `electron/`: the desktop shell, loading the web build.
 
 ## Building and testing

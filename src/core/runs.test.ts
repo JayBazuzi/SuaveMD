@@ -61,6 +61,10 @@ describe("clicking rendered text", () => {
     expect(clickOn("a &amp; b", "a |& b")).toBe("a |&amp; b");
   });
 
+  test("skips GitHub alert markers", () => {
+    expect(clickOn("> [!NOTE]\n> Read me", "Read |me")).toBe("> [!NOTE]\n> Read |me");
+  });
+
   test("skips heading markers", () => {
     expect(clickOn("## Title", "Ti|tle")).toBe("## Ti|tle");
   });

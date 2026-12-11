@@ -7,6 +7,8 @@ type Theme = "light" | "dark";
 const widths = { narrow: "34em", medium: "48em", full: "100%" } as const;
 type Width = keyof typeof widths;
 
+export const zoomLimits = { min: 0.5, max: 3 };
+
 const store = {
   get: <T extends string>(key: string, fallback: T, allowed: readonly string[]): T => {
     const value = localStorage.getItem(`suavemd.${key}`);
@@ -15,6 +17,23 @@ const store = {
   set: (key: string, value: string) => localStorage.setItem(`suavemd.${key}`, value),
 };
 
+let zoom = Number(localStorage.getItem("suavemd.zoom")) || 1;
+const zoomListeners: ((zoom: number) => void)[] = [];
+
+export function currentZoom(): number {
+  return zoom;
+}
+
+export function setZoom(next: number): void {
+  zoom = Math.min(zoomLimits.max, Math.max(zoomLimits.min, Math.round(next * 10) / 10));
+  store.set("zoom", String(zoom));
+  for (const listener of zoomListeners) listener(zoom);
+}
+
+export function onZoomChange(listener: (zoom: number) => void): void {
+  zoomListeners.push(listener);
+}
+
 /** Side-by-side and thumbnail layouts, swapping, zoom, theme, and reading width. */
 export function setupLayout(context: AppContext): void {
   const root = document.documentElement;
@@ -22,7 +41,6 @@ export function setupLayout(context: AppContext): void {
   let first = store.get<Pane>("first", "source", ["source", "preview"]);
   let theme = store.get<Theme>("theme", "light", ["light", "dark"]);
   let width = store.get<Width>("width", "full", Object.keys(widths));
-  let zoom = Number(localStorage.getItem("suavemd.zoom")) || 1;
 
   function redraw() {
     context.view.requestMeasure();
@@ -39,11 +57,7 @@ export function setupLayout(context: AppContext): void {
     redraw();
   }
 
-  function setZoom(next: number) {
-    zoom = Math.min(3, Math.max(0.5, Math.round(next * 10) / 10));
-    store.set("zoom", String(zoom));
-    apply();
-  }
+  onZoomChange(apply);
 
   context.onActivePaneChange((pane) => {
     if (layout !== "thumb" || pane === first) return;

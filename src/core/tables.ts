@@ -28,7 +28,8 @@ interface CellSpan {
 }
 
 export function insertTable(rows: number, columns: number): (doc: string, selection: Selection) => Edit {
-  return (doc, { to }) => {
+  return (doc, selection) => {
+    const to = tableAt(doc, selection.to)?.to ?? selection.to;
     const lineEnd = doc.indexOf("\n", to);
     const at = lineEnd === -1 ? doc.length : lineEnd;
     const lineStart = doc.lastIndexOf("\n", at - 1) + 1;

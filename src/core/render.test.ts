@@ -42,6 +42,12 @@ describe("render", () => {
     );
   });
 
+  test("renders GitHub alerts", () => {
+    expect(html("> [!WARNING]\n> Mind the gap.")).toMatchInlineSnapshot(
+      `"<div class="markdown-alert markdown-alert-warning"><p class="markdown-alert-title">Warning</p><p>[Mind the gap.]</p></div>"`,
+    );
+  });
+
   test("drops script URLs", () => {
     expect(html("[x](javascript:alert(1))")).toMatchInlineSnapshot(`"<p><a href="">[x]</a></p>"`);
   });

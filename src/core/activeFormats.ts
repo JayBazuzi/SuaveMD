@@ -42,5 +42,7 @@ function formatOf(node: Nodes): string | undefined {
       return "blockquote";
     case "code":
       return "codeBlock";
+    case "table":
+      return "table";
   }
 }

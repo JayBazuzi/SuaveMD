@@ -50,6 +50,18 @@ describe("insertTable", () => {
     `);
   });
 
+  test("goes after the table the cursor is in", () => {
+    expect(press(insertTable(2, 1), table.replace("1", "1‸"))).toMatchInlineSnapshot(`
+      "| a | b |
+      |---|---|
+      | 1 | 2 |
+
+      | {Column 1} |
+      | -------- |
+      |          |"
+    `);
+  });
+
   test("uses an empty line as is", () => {
     expect(press(insertTable(2, 1), "above\n\n‸\n\nbelow")).toMatchInlineSnapshot(`
       "above

@@ -1,5 +1,5 @@
 import { fromMarkdown } from "mdast-util-from-markdown";
-import type { AlignType, Definition, ListItem, Nodes, Parents, Root, Table } from "mdast";
+import type { AlignType, Blockquote, Definition, ListItem, Nodes, Parents, Root, Table, Text } from "mdast";
 import { gfm, type Flavor } from "./flavor.ts";
 import { alignRuns, type TextRun } from "./runs.ts";
 
@@ -19,6 +19,7 @@ export function render(source: string, flavor: Flavor = gfm): Rendered {
 class Renderer {
   private readonly runs: TextRun[] = [];
   private readonly definitions = new Map<string, Definition>();
+  private readonly hiddenPrefixes = new Map<Nodes, number>();
   private block = -1;
   private inTextBlock = false;
 
@@ -48,8 +49,13 @@ class Renderer {
         return this.textBlock(() => `<h${node.depth}${s}>${this.children(node, false)}</h${node.depth}>`);
       case "thematicBreak":
         return `<hr${s}>`;
-      case "blockquote":
-        return `<blockquote${s}>${this.children(node, false)}</blockquote>`;
+      case "blockquote": {
+        const alert = alertIn(node);
+        if (!alert) return `<blockquote${s}>${this.children(node, false)}</blockquote>`;
+        this.hiddenPrefixes.set(alert.text, alert.markerLength);
+        const title = alert.kind[0] + alert.kind.slice(1).toLowerCase();
+        return `<div class="markdown-alert markdown-alert-${alert.kind.toLowerCase()}"${s}><p class="markdown-alert-title">${title}</p>${this.children(node, false)}</div>`;
+      }
       case "list": {
         const tag = node.ordered ? "ol" : "ul";
         const startAttribute = node.ordered && node.start !== 1 ? ` start="${node.start}"` : "";
@@ -68,8 +74,10 @@ class Renderer {
         const html = () => `<code class="raw-html"${s}>${this.text(node, node.value)}</code>`;
         return this.inTextBlock ? html() : this.textBlock(html);
       }
-      case "text":
-        return this.text(node, node.value);
+      case "text": {
+        const hidden = this.hiddenPrefixes.get(node) ?? 0;
+        return this.text(node, node.value.slice(hidden), start(node) + hidden);
+      }
       case "emphasis":
         return `<em${s}>${this.children(node, false)}</em>`;
       case "strong":
@@ -142,6 +150,17 @@ class Renderer {
       })
       .join("");
   }
+}
+
+const alertMarker = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\][ \t]*(?:\n|$)/;
+
+/** GitHub alerts: a block quote whose first line is a marker like [!NOTE]. */
+function alertIn(quote: Blockquote): { kind: string; text: Text; markerLength: number } | undefined {
+  const paragraph = quote.children[0];
+  const text = paragraph?.type === "paragraph" ? paragraph.children[0] : undefined;
+  if (text?.type !== "text") return undefined;
+  const match = alertMarker.exec(text.value);
+  return match ? { kind: match[1], text, markerLength: match[0].length } : undefined;
 }
 
 function start(node: Nodes): number {

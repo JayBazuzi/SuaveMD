@@ -44,4 +44,9 @@ describe("activeFormats", () => {
     expect(formatsAt("> qu|ote")).toEqual(["blockquote"]);
     expect(formatsAt("```\nco|de\n```")).toEqual(["codeBlock"]);
   });
+
+  test("table", () => {
+    const table = "| a |\n| - |";
+    expect([...activeFormats(table, table.indexOf("a"))]).toEqual(["table"]);
+  });
 });
