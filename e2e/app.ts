@@ -19,13 +19,16 @@ export async function launch(markdown: string): Promise<App> {
     env: { ...process.env, SUAVEMD_TEST: "1" },
   });
   const page = await electron.firstWindow();
+  // Act as if the window has focus even when it doesn't, as under xvfb or while you use another window.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await page.waitForFunction(() => "__suave" in window);
   await page.evaluate(
     (text) => localStorage.setItem("suavemd.document", JSON.stringify({ name: "Untitled.md", text })),
     markdown,
   );
   await page.reload();
-  await page.waitForFunction(() => "__suave" in window && document.hasFocus());
+  await page.waitForFunction(() => "__suave" in window);
   return {
     electron,
     page,
@@ -66,4 +69,20 @@ export async function state(page: Page) {
 export async function doubleTapCtrl(page: Page) {
   await page.keyboard.press("Control");
   await page.keyboard.press("Control");
+}
+
+/** Clicks the preview just inside the left edge of character `index` of the rendered `text`, which puts the cursor before it. */
+export async function clickPreviewText(page: Page, text: string, index: number) {
+  const point = await page.evaluate(
+    ([text, index]) => {
+      const run = [...document.querySelectorAll("#preview [data-run]")].find((run) => run.textContent === text)!;
+      const range = document.createRange();
+      range.setStart(run.firstChild!, index);
+      range.setEnd(run.firstChild!, index + 1);
+      const rect = range.getBoundingClientRect();
+      return { x: rect.left + 1, y: rect.top + rect.height / 2 };
+    },
+    [text, index] as const,
+  );
+  await page.mouse.click(point.x, point.y);
 }

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "vitest";
-import { type App, doubleTapCtrl, launch, state } from "./app.ts";
+import { type App, clickPreviewText, doubleTapCtrl, launch, state } from "./app.ts";
 
 let app: App;
 beforeEach(async () => {
@@ -60,7 +60,7 @@ test("double-tapping Ctrl switches to the preview and back", async () => {
 });
 
 test("clicking the preview makes it active", async () => {
-  await app.page.locator("#preview").getByText("Two").click();
+  await clickPreviewText(app.page, "Two", 2);
   expect(await state(app.page)).toMatchInlineSnapshot(`
     {
       "activePane": "preview-pane",
