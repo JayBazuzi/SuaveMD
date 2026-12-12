@@ -38,7 +38,6 @@ const icons = {
     '<rect x="2.5" y="4.5" width="19" height="15" rx="1.5"/><path d="M12 4.5v15M5 8h4.5M5 11h4.5M14.5 8h4.5M14.5 11h4.5"/>',
   thumbnail:
     '<rect x="2.5" y="4.5" width="19" height="15" rx="1.5"/><rect class="fill" x="13" y="12" width="6.5" height="5.5" rx="1"/><path d="M5 8h10M5 11h6"/>',
-  swapPanes: '<path d="M3 8h17M16.5 4.5L20 8l-3.5 3.5M21 16H4M7.5 12.5L4 16l3.5 3.5"/>',
   outline:
     '<rect x="2.5" y="4.5" width="19" height="15" rx="1.5"/><path d="M9 4.5v15M4.5 8h2.5M4.5 11h2.5M4.5 14h2.5"/>',
   darkTheme: '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/>',

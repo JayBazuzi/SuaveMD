@@ -34,7 +34,7 @@ export function onZoomChange(listener: (zoom: number) => void): void {
   zoomListeners.push(listener);
 }
 
-/** Side-by-side and thumbnail layouts, swapping, zoom, theme, and reading width. */
+/** Side-by-side and thumbnail layouts, zoom, theme, and reading width. */
 export function setupLayout(context: AppContext): void {
   const root = document.documentElement;
   let layout = store.get<Layout>("layout", "side", ["side", "thumb"]);
@@ -96,19 +96,6 @@ export function setupLayout(context: AppContext): void {
         store.set("layout", layout);
         store.set("first", first);
         apply();
-        return true;
-      },
-    },
-    {
-      id: "swapPanes",
-      label: "Swap panes",
-      group: "View",
-      key: "Mod-Shift-\\",
-      run: (c) => {
-        first = first === "source" ? "preview" : "source";
-        store.set("first", first);
-        apply();
-        if (layout === "thumb") c.focusPane(first);
         return true;
       },
     },

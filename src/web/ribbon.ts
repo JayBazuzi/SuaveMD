@@ -279,7 +279,6 @@ export function setupRibbon(context: AppContext): void {
             tip: "Outline (navigation pane)",
             isOn: () => !outline.hidden,
           }),
-          small("swapPanes", "swapPanes", "Swap Panes"),
         ),
       ),
       group(

@@ -153,7 +153,6 @@ Start each test from a fresh user-data folder and a known document.
 1. Ctrl+\\ switches to thumbnail view: the focused pane fills the window, the other is a small live thumbnail.
 1. In thumbnail view, double-tapping Ctrl swaps which pane is big and focuses it.
 1. Clicking the thumbnail swaps panes (a known issue says a second click is needed to place the cursor).
-1. Ctrl+Shift+\\ swaps the panes' sides in side-by-side view.
 1. The outline (Ctrl+Shift+O or View, Outline) lists the headings and highlights the current one; clicking an item moves there.
 1. Zoom: Ctrl+= and Ctrl+- change `--zoom`; the status bar slider follows a drag (left half zooms out, right half zooms in); clicking the percentage resets to 100%.
 1. Dark theme toggles `data-theme` and is remembered after a reload (`dark.mjs`).

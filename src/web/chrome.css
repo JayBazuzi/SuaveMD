@@ -600,10 +600,6 @@
 
 /* Layouts */
 
-main[data-layout="side"][data-first="preview"] #preview-pane {
-  order: -1;
-}
-
 main[data-layout="thumb"] .pane {
   flex: 1;
 }
