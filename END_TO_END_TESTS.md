@@ -1,7 +1,7 @@
 # End-to-end tests
 
 A plan for turning the ad hoc Electron scripts in `.ignore/` into committed end-to-end tests that run in CI.
-Nothing here is built yet.
+The first scenario, panes and focus, is built: `e2e/panes.test.ts`, run by `npm run test:e2e` from `./build-and-test`.
 
 ## Where we are
 
@@ -15,7 +15,8 @@ Several load a private build (`.ignore/ribbon-dist`, `tables-dist`, `formatter-d
 
 ## Approach
 
-1. Use Playwright Test (`@playwright/test`) and launch the real Electron app with `_electron.launch`.
+1. Use Vitest with the `playwright` library, and launch the real Electron app with `_electron.launch` (`e2e/app.ts`).
+   Playwright Test has no inline text snapshots, so Vitest runs these tests too.
    The app loads the web build, so one target covers both the shared web code and the Electron-only features (files, AI bridge).
 1. Assert with approvals, following the repo's conventions: inline snapshots of the document in `|` and `{…}` cursor notation (`src/core/cursorNotation.ts`), plus a small state object.
 1. Keep screenshots as CI artifacts for people to look at, not as pass/fail checks.

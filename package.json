@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "test:e2e": "vitest run --config e2e/vitest.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "electron": "vite build && electron ."
@@ -30,6 +31,7 @@
     "mdast-util-gfm": "3.1.0",
     "micromark-extension-gfm": "3.0.0",
     "onnxruntime-web": "1.31.1",
+    "playwright": "1.66.0",
     "prettier": "3.10.2",
     "typescript": "7.0.2",
     "vite": "8.4.2",

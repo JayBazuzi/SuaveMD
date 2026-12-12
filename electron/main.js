@@ -32,7 +32,7 @@ function createWindow() {
   });
   window.webContents.on("will-navigate", (event) => event.preventDefault());
   window.webContents.on("context-menu", (_event, params) => showContextMenu(window, params));
-  window.loadURL("app://suavemd/index.html");
+  window.loadURL(`app://suavemd/index.html${process.env.SUAVEMD_TEST ? "?test" : ""}`);
   startAiBridge(window);
   handleFiles(window);
   return window;

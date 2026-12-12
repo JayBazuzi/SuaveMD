@@ -6,3 +6,8 @@ npm ci
 npm run format:check
 npm run build
 npm test
+if [[ "$(uname)" == Linux && -z "${DISPLAY:-}" ]]; then
+  xvfb-run --auto-servernum npm run test:e2e
+else
+  npm run test:e2e
+fi

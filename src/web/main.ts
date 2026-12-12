@@ -185,6 +185,7 @@ setupFiles(context);
 
 preview.update(view.state.doc.toString());
 setActivePane("source");
+if (new URLSearchParams(location.search).has("test")) Object.assign(window, { __suave: view });
 view.focus();
 
 // Mouse in the preview
