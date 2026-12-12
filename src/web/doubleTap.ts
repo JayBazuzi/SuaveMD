@@ -4,7 +4,7 @@ const doubleTapMilliseconds = 400;
 export function onDoubleTapCtrl(action: () => void): void {
   let ctrlDown = false;
   let interrupted = false;
-  let lastTap = 0;
+  let lastTap = -Infinity;
 
   window.addEventListener(
     "keydown",
@@ -14,7 +14,7 @@ export function onDoubleTapCtrl(action: () => void): void {
         interrupted = false;
       } else if (event.key !== "Control") {
         interrupted = true;
-        lastTap = 0;
+        lastTap = -Infinity;
       }
     },
     true,
@@ -28,7 +28,7 @@ export function onDoubleTapCtrl(action: () => void): void {
       if (interrupted) return;
       const now = performance.now();
       if (now - lastTap < doubleTapMilliseconds) {
-        lastTap = 0;
+        lastTap = -Infinity;
         action();
       } else {
         lastTap = now;
@@ -39,7 +39,7 @@ export function onDoubleTapCtrl(action: () => void): void {
 
   const interrupt = () => {
     interrupted = true;
-    lastTap = 0;
+    lastTap = -Infinity;
   };
   window.addEventListener("mousedown", interrupt, true);
   window.addEventListener("wheel", interrupt, true);
