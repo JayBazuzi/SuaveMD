@@ -7,6 +7,7 @@ interface SuaveBridge {
   sendDocument(markdown: string): void;
   sendInstruction(instruction: AiInstruction): void;
   onReplace(listener: (change: { oldText: string; newText: string }) => void): void;
+  onUpdateReady(listener: (version: string) => void): void;
   files: FileBridge;
 }
 

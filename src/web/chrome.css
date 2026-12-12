@@ -512,6 +512,10 @@
   user-select: none;
 }
 
+.status-update {
+  color: var(--accent, #0b5cad);
+}
+
 .status-spacer {
   flex: 1;
 }

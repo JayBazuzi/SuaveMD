@@ -36,7 +36,7 @@ It runs on the web and in Electron.
   Other features each have their own module: ribbon (Word-style, with `icons.ts`), cheat sheet, outline, status bar, layout, auto-format, sync scroll.
 - The preview is styled after GitHub's Markdown rendering (`preview-content.css`), including GitHub alerts (`> [!NOTE]`).
 - `.github/workflows/pages.yml` deploys the web build to GitHub Pages on every push to `main`.
-- `.github/workflows/release.yml` packages the desktop app (`electron-builder.yml`) for Windows, macOS, and Linux on every push to `main` and publishes it as a GitHub prerelease; `electron-updater` updates installed copies from there.
+- `.github/workflows/release.yml` packages the desktop app (`electron-builder.yml`) for Windows, macOS, and Linux on every push to `main` and publishes it as a GitHub prerelease; `electron-updater` updates installed copies from there, checking at startup and every 4 hours, and the status bar says when an update has downloaded.
 - `electron/`: the desktop shell, loading the web build.
   `files.js` opens and saves files.
   `aiBridge.js` serves the document and `@ai` instructions on `127.0.0.1:7465`; `preload.cjs` connects it to `src/web/ai.ts`.

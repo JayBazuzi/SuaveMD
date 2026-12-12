@@ -10,6 +10,12 @@ export function setupStatusBar(context: AppContext): void {
   const words = span("status-text");
   const characters = span("status-text");
   const pane = span("status-text");
+  const update = span("status-text status-update");
+  update.hidden = true;
+  window.suave?.onUpdateReady((version) => {
+    update.textContent = `Version ${version} downloaded; it installs when you quit`;
+    update.hidden = false;
+  });
   const isThumbnail = () => context.main.dataset.layout === "thumb";
   const side = button(
     "sideBySide",
@@ -31,6 +37,7 @@ export function setupStatusBar(context: AppContext): void {
   bar.append(
     words,
     characters,
+    update,
     span("status-spacer"),
     pane,
     group(side, thumb),
