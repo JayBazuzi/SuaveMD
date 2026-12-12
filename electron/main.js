@@ -1,4 +1,5 @@
 import { app, BrowserWindow, Menu, net, protocol, shell } from "electron";
+import electronUpdater from "electron-updater";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { startAiBridge } from "./aiBridge.js";
@@ -57,5 +58,6 @@ function showContextMenu(window, params) {
 app.whenReady().then(() => {
   serveApp();
   createWindow();
+  electronUpdater.autoUpdater.checkForUpdatesAndNotify();
 });
 app.on("window-all-closed", () => app.quit());

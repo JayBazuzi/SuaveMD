@@ -1,0 +1,23 @@
+appId: io.github.jaybazuzi.suavemd
+productName: SuaveMD
+directories:
+  output: release
+files:
+  - dist/**/*
+  - electron/**/*
+mac:
+  target: [dmg, zip]
+  # Ad-hoc signing, so the unsigned app still runs on Apple Silicon.
+  identity: "-"
+win:
+  target: nsis
+nsis:
+  # No spaces, since GitHub renames assets with spaces and latest.yml would point at the wrong name.
+  artifactName: ${productName}-Setup-${version}.${ext}
+linux:
+  target: AppImage
+  category: Office
+publish:
+  provider: github
+  owner: JayBazuzi
+  repo: SuaveMD

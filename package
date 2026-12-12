@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+
+# Builds the desktop installers into release/.
+# Usage: ./package [build-number]
+# A build number makes the version a prerelease, like 0.1.0-dev.42.
+
+npm run build
+if [[ $# -gt 0 ]]; then
+  version="$(node -p 'require("./package.json").version')-dev.$1"
+  npx electron-builder --publish never -c.extraMetadata.version="$version"
+else
+  npx electron-builder --publish never
+fi
