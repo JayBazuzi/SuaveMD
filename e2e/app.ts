@@ -41,16 +41,6 @@ export async function launch(markdown: string): Promise<App> {
 
 /** What most tests need to see, with the document's cursor and selection marked. */
 export async function state(page: Page) {
-  // CodeMirror notices focus changes a moment later, so give the active pane time to follow focus.
-  await page
-    .waitForFunction(
-      () =>
-        document.activeElement?.closest(".pane") === document.querySelector(".pane.active") ||
-        !document.activeElement?.closest(".pane"),
-      undefined,
-      { timeout: 1000 },
-    )
-    .catch(() => {});
   const raw = await page.evaluate(() => {
     const view = (window as unknown as { __suave: EditorView }).__suave;
     const { from, to } = view.state.selection.main;

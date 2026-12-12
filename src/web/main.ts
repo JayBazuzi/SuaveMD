@@ -123,7 +123,6 @@ const view = new EditorView({
     sourceTheme.of([]),
     EditorView.updateListener.of((update) => {
       if (update.docChanged) preview.update(update.state.doc.toString());
-      if (update.focusChanged && update.view.hasFocus) setActivePane("source");
       if (update.docChanged || update.selectionSet || update.focusChanged || update.geometryChanged) {
         showPreviewSelection(update.docChanged || update.selectionSet);
       }
@@ -151,6 +150,7 @@ function focusPane(pane: Pane) {
   else preview.input.focus({ preventScroll: true });
 }
 
+view.contentDOM.addEventListener("focus", () => setActivePane("source"));
 preview.input.addEventListener("focus", () => setActivePane("preview"));
 onDoubleTapCtrl(() => focusPane(activePane === "source" ? "preview" : "source"));
 
