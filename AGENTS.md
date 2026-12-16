@@ -46,7 +46,7 @@ It runs on the web and in Electron.
 
 - `./build-and-test`: install, check formatting, type-check, build, and test.
 - `./tidy`: format the code.
-- `./run`: build and launch the Electron app.
+- `./run [file.md]`: build and launch the Electron app, opening the file if given.
 - `./run-web`: serve the web version.
 - `./package`: build the desktop installers into `release/`.
 

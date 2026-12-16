@@ -13,22 +13,29 @@ export interface App {
 
 /** Launches the Electron app on the web build in `dist/`, with a fresh user-data folder, showing `markdown`, saved to `file` if given. */
 export async function launch(markdown: string, file?: string): Promise<App> {
-  const userData = await mkdtemp(path.join(tmpdir(), "suavemd-e2e-"));
-  const electron = await _electron.launch({
-    args: [".", `--user-data-dir=${userData}`, ...(process.platform === "linux" ? ["--no-sandbox"] : [])],
-    env: { ...process.env, SUAVEMD_TEST: "1" },
-  });
-  const page = await electron.firstWindow();
-  // Act as if the window has focus even when it doesn't, as under xvfb or while you use another window.
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
-  await page.waitForFunction(() => "__suave" in window);
+  const app = await start();
+  const { page } = app;
   await page.evaluate(
     ([text, path]) =>
       localStorage.setItem("suavemd.document", JSON.stringify({ name: path ? "doc.md" : "Untitled.md", text, path })),
     [markdown, file] as const,
   );
   await page.reload();
+  await page.waitForFunction(() => "__suave" in window);
+  return app;
+}
+
+/** Launches the Electron app on the web build in `dist/`, with a fresh user-data folder and command-line `args`. */
+export async function start(args: string[] = []): Promise<App> {
+  const userData = await mkdtemp(path.join(tmpdir(), "suavemd-e2e-"));
+  const electron = await _electron.launch({
+    args: [".", ...args, `--user-data-dir=${userData}`, ...(process.platform === "linux" ? ["--no-sandbox"] : [])],
+    env: { ...process.env, SUAVEMD_TEST: "1" },
+  });
+  const page = await electron.firstWindow();
+  // Act as if the window has focus even when it doesn't, as under xvfb or while you use another window.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await page.waitForFunction(() => "__suave" in window);
   return {
     electron,

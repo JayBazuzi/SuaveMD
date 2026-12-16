@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+# Usage: ./run [file.md]
+file=${1:+$(realpath "$1")}
 cd "$(dirname "$0")"
 
-npm run electron
+npm run electron -- ${file:+"$file"}

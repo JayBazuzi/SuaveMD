@@ -14,6 +14,8 @@ interface OpenedFile {
 /** File access in Electron, exposed by the preload script. */
 export interface FileBridge {
   open(): Promise<OpenedFile | undefined>;
+  /** The file named on the command line, the first time it's asked. */
+  startup(): Promise<OpenedFile | undefined>;
   read(path: string): Promise<OpenedFile>;
   save(path: string, text: string): Promise<void>;
   saveAs(name: string, text: string): Promise<{ file: string; name: string } | undefined>;
@@ -214,6 +216,10 @@ export function setupFiles(context: AppContext): void {
   });
 
   void checkDisk();
+  electron
+    ?.startup()
+    .then(async (opened) => opened && (await canReplace()) && load(opened))
+    .catch((error) => fail("open", error));
 
   const stored = JSON.parse(localStorage.getItem(storageKey) ?? "null") as Stored | null;
   if (!stored) return show();
