@@ -206,7 +206,6 @@ export function setupRibbon(context: AppContext): void {
         "File",
         large("newFile", "newFile", "New"),
         large("openFile", "openFile", "Open"),
-        large("saveFile", "saveFile", "Save"),
         large("saveFileAs", "saveFileAs", "Save As"),
       ),
     ],

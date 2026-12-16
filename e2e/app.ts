@@ -11,8 +11,8 @@ export interface App {
   close(): Promise<void>;
 }
 
-/** Launches the Electron app on the web build in `dist/`, with a fresh user-data folder, showing `markdown`. */
-export async function launch(markdown: string): Promise<App> {
+/** Launches the Electron app on the web build in `dist/`, with a fresh user-data folder, showing `markdown`, saved to `file` if given. */
+export async function launch(markdown: string, file?: string): Promise<App> {
   const userData = await mkdtemp(path.join(tmpdir(), "suavemd-e2e-"));
   const electron = await _electron.launch({
     args: [".", `--user-data-dir=${userData}`, ...(process.platform === "linux" ? ["--no-sandbox"] : [])],
@@ -24,8 +24,9 @@ export async function launch(markdown: string): Promise<App> {
   await cdp.send("Emulation.setFocusEmulationEnabled", { enabled: true });
   await page.waitForFunction(() => "__suave" in window);
   await page.evaluate(
-    (text) => localStorage.setItem("suavemd.document", JSON.stringify({ name: "Untitled.md", text })),
-    markdown,
+    ([text, path]) =>
+      localStorage.setItem("suavemd.document", JSON.stringify({ name: path ? "doc.md" : "Untitled.md", text, path })),
+    [markdown, file] as const,
   );
   await page.reload();
   await page.waitForFunction(() => "__suave" in window);

@@ -22,6 +22,7 @@ export interface FileBridge {
 
 interface FileHost {
   open(): Promise<OpenedFile | undefined>;
+  read(file: FileRef): Promise<string>;
   save(file: FileRef, text: string): Promise<void>;
   /** Without a file to save back to, the browser downloads a copy. */
   saveAs(name: string, text: string): Promise<{ file?: FileRef; name: string } | undefined>;
@@ -36,6 +37,7 @@ declare global {
 
 const storageKey = "suavemd.document";
 const autosaveDelay = 1000;
+const reloadInterval = 100;
 const untitled = "Untitled.md";
 
 interface Stored {
@@ -46,7 +48,8 @@ interface Stored {
 }
 
 /**
- * New, Open, Save, and Save As. Once the document has a file, edits are saved to it a second after typing stops.
+ * New, Open, and Save As. Once the document has a file, edits are saved to it a second after typing stops,
+ * and changes to the file on disk are loaded within a tenth of a second, asking first if there are unsaved edits.
  * The document is also kept in local storage, so a reload or restart brings it back.
  */
 export function setupFiles(context: AppContext): void {
@@ -60,6 +63,7 @@ export function setupFiles(context: AppContext): void {
   let name = untitled;
   let savedText: string | undefined = view.state.doc.toString();
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let writing = 0;
 
   const text = () => view.state.doc.toString();
   const dirty = () => text() !== savedText;
@@ -98,11 +102,14 @@ export function setupFiles(context: AppContext): void {
     if (!file) return saveAs();
     const target = file;
     const saving = text();
+    writing++;
     try {
       await host.save(target, saving);
     } catch (error) {
       fail("save", error);
       return false;
+    } finally {
+      writing--;
     }
     if (file === target) savedText = saving;
     status.textContent = "";
@@ -112,6 +119,7 @@ export function setupFiles(context: AppContext): void {
 
   async function saveAs(): Promise<boolean> {
     const saving = text();
+    writing++;
     try {
       const saved = await host.saveAs(name, saving);
       if (!saved) return false;
@@ -121,11 +129,47 @@ export function setupFiles(context: AppContext): void {
     } catch (error) {
       fail("save", error);
       return false;
+    } finally {
+      writing--;
     }
     status.textContent = "";
     store();
     show();
     return true;
+  }
+
+  /** Replaces the document with the file's new text from disk, keeping the cursor where it can. */
+  function reload(disk: string) {
+    clearTimeout(timer);
+    savedText = disk;
+    view.dispatch({
+      changes: { from: 0, to: view.state.doc.length, insert: disk },
+      selection: { anchor: Math.min(view.state.selection.main.head, disk.length) },
+      annotations: Transaction.addToHistory.of(false),
+    });
+  }
+
+  async function checkDisk() {
+    const target = file;
+    const expected = savedText;
+    if (target && !writing) {
+      try {
+        const disk = await host.read(target);
+        if (file === target && savedText === expected && !writing && disk !== savedText) {
+          if (
+            !dirty() ||
+            confirm(`${name} changed on disk. Reload it and lose your changes, or Cancel to overwrite it?`)
+          ) {
+            reload(disk);
+          } else {
+            await save();
+          }
+        }
+      } catch {
+        // The file may be missing or mid-write; check again next time.
+      }
+    }
+    setTimeout(() => void checkDisk(), reloadInterval);
   }
 
   /** Saves or, for a document with no file, asks before its changes are lost. */
@@ -152,7 +196,6 @@ export function setupFiles(context: AppContext): void {
   registerCommands(
     { id: "newFile", label: "New", group: "File", key: "Mod-n", run: () => (void newFile(), true) },
     { id: "openFile", label: "Open…", group: "File", key: "Mod-o", run: () => (void open(), true) },
-    { id: "saveFile", label: "Save", group: "File", key: "Mod-s", run: () => (void save(), true) },
     { id: "saveFileAs", label: "Save As…", group: "File", key: "Mod-Shift-s", run: () => (void saveAs(), true) },
   );
 
@@ -169,6 +212,8 @@ export function setupFiles(context: AppContext): void {
     if (typeof file === "string") electron!.saveSync(file, text());
     else event.preventDefault();
   });
+
+  void checkDisk();
 
   const stored = JSON.parse(localStorage.getItem(storageKey) ?? "null") as Stored | null;
   if (!stored) return show();
@@ -188,6 +233,7 @@ export function setupFiles(context: AppContext): void {
 function electronHost(bridge: FileBridge): FileHost {
   return {
     open: () => bridge.open(),
+    read: async (file) => (await bridge.read(file as string)).text,
     save: (file, text) => bridge.save(file as string, text),
     saveAs: (name, text) => bridge.saveAs(name, text),
   };
@@ -202,6 +248,7 @@ function pickerHost(): FileHost {
       const file = await handle.getFile();
       return { file: handle, name: file.name, text: await file.text() };
     },
+    read: async (file) => (await (file as FileSystemFileHandle).getFile()).text(),
     save: (file, text) => writeHandle(file as FileSystemFileHandle, text),
     async saveAs(name, text) {
       const handle = await window.showSaveFilePicker!({ ...pickerTypes, suggestedName: name });
@@ -230,6 +277,7 @@ function downloadHost(): FileHost {
         input.addEventListener("cancel", () => resolve(undefined));
         input.click();
       }),
+    read: () => Promise.reject(new Error("no file to read")),
     save: () => Promise.reject(new Error("no file to save to")),
     async saveAs(name, text) {
       const url = URL.createObjectURL(new Blob([text], { type: "text/markdown" }));

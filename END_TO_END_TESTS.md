@@ -170,7 +170,7 @@ Start each test from a fresh user-data folder and a known document.
 
 1. A fresh start shows the sample, titled `Untitled.md - SuaveMD`, not marked unsaved.
 1. Typing marks it unsaved: `• Untitled.md - SuaveMD`.
-1. Ctrl+S on an untitled document shows Save As; after saving, the title is the file name and the file holds the text.
+1. Ctrl+Shift+S on an untitled document shows Save As; after saving, the title is the file name and the file holds the text.
 1. Typing in a document with a file autosaves it about a second after typing stops, and clears the `•`.
 1. Reloading right after typing writes the pending edit before the page unloads, and the reloaded window reopens the same file.
 1. If the file changed on disk, reopening shows the file's text.
